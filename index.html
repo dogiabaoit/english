@@ -209,7 +209,7 @@
         <div class="shadowing-icon"><i class="fa-solid fa-repeat"></i></div>
         <div class="shadowing-text">
           <h4 id="loopBarTitle">Chế Độ Shadowing Lặp Lại 3 Lần (Audio Chuẩn Bản Xứ)</h4>
-          <p>Lặp 3 lần Tiếng Anh (Đổi giọng Nam/Nữ) ➔ 1 lần Dịch Tiếng Việt ➔ Chuyển câu tiếp theo</p>
+          <p>Lặp 3 lần Tiếng Anh (Đổi giọng Nam/Nữ) ➔ Chuyển câu tiếp theo</p>
         </div>
       </div>
       <div class="shadowing-controls">
@@ -626,16 +626,17 @@
       const isRandom = document.getElementById('loopPlaybackOrder').value === 'random';
       const statusBox = document.getElementById('shadowStatus');
 
-      let currentItem, enText, viText;
+      let currentItem, enText;
+    //  let viText;
 
       if (source === 'structures') {
         currentItem = sentenceStructures[currentLoopIndex];
         enText = currentItem.e1;
-        viText = currentItem.vi1;
+      //  viText = currentItem.vi1;
       } else {
         currentItem = fullVocabList[currentLoopIndex];
         enText = currentItem.e;
-        viText = currentItem.vi;
+      //  viText = currentItem.vi;
       }
 
       if (loopRepeatCount <= 3) {
@@ -649,6 +650,20 @@
           shadowTimer = setTimeout(runShadowRoutine, 700);
         });
       } else {
+        if (!isShadowingActive) return;
+          loopRepeatCount = 1;
+          if (isRandom) {
+            const maxLen = source === 'structures' ? sentenceStructures.length : fullVocabList.length;
+            currentLoopIndex = Math.floor(Math.random() * maxLen);
+          } else {
+            const maxLen = source === 'structures' ? sentenceStructures.length : fullVocabList.length;
+            currentLoopIndex = (currentLoopIndex + 1) % maxLen;
+          }
+
+          shadowTimer = setTimeout(runShadowRoutine, 1600);
+      }
+      /* GIỌNG ĐỌC TIẾNG VIỆT TẠM THỜI BỎ QUA, CHỈ LÀM 3 LẦN EN
+      else {
         statusBox.textContent = `[Dịch TV] ${viText}`;
         playSpeech(viText, 'female', 'vi-VN', () => {
           if (!isShadowingActive) return;
@@ -665,6 +680,7 @@
           shadowTimer = setTimeout(runShadowRoutine, 1600);
         });
       }
+      */
     }
 
     function nextShadow() {
